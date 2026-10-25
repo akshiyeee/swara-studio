@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Swara Studio</title>
+<meta name="description" content="Singing coach and play-along tool by Akshith K Ajith">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Italiana&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>Swara Studio</b><span>Practice room</span></div>
+    <div class="tabs" role="tablist" aria-label="Section">
+      <button role="tab" id="tabSinging" aria-selected="true" aria-controls="singing">Singing</button>
+      <button role="tab" id="tabInstr" aria-selected="false" aria-controls="instrumental">Instrumental</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<!-- ================= SINGING ================= -->
+<section id="singing" class="panel" role="tabpanel" aria-labelledby="tabSinging">
+  <div class="lede">
+    <h1>Sing a take. <em>Hear what your teacher would.</em></h1>
+    <p>Record live or upload a take. Swara Studio marks pitch, steadiness, sustain, vibrato, tone and breath, shows exactly where each note sat, and keeps a record of how you improve.</p>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <label class="btn filebtn" for="vFile">Choose recording<input type="file" id="vFile" accept="audio/*,video/*"></label>
+      <button class="btn gold" id="vRec">● Record live</button>
+      <span class="filename" id="vFileName">Record straight from your mic, or choose a recording.</span>
+    </div>
+    <div class="live" id="vLive" hidden>
+      <div class="big" id="vLiveNote">–<small id="vLiveSw">listening</small></div>
+      <div><div class="row" style="justify-content:space-between"><span class="lbl"><span class="recdot"></span> Recording <span class="num" id="vRecTime">0:00</span></span><span class="num muted" id="vLiveCents"></span></div>
+        <div class="needle" aria-hidden="true"><i id="vLiveNeedle"></i></div><div class="needle-scale"><span>−50¢ flat</span><span>in tune</span><span>sharp +50¢</span></div>
+        <p class="faint" style="margin:8px 0 0;font-size:12.5px">Sing your song, then press Stop. Analysis starts straight away. Headphones help if you sing along to a track.</p></div>
+    </div>
+    <div class="row">
+      <div class="field"><label for="vSong">Song name</label><input type="text" id="vSong" placeholder="e.g. Malare" autocomplete="off"></div>
+      <div class="field"><label for="vTonic">Your Sa (tonic)</label>
+        <select id="vTonic"><option value="auto">Find it for me</option></select></div>
+    </div>
+    <div class="row" style="justify-content:space-between">
+      <label class="toggle"><input type="checkbox" id="vAudition"> Mock audition: one take, strict marking, final result</label>
+      <button class="btn gold" id="vGo" disabled>Analyse my singing</button>
+    </div>
+    <div class="progress" id="vProg" hidden><i></i></div>
+    <div class="status" id="vStatus"></div>
+    <div class="row" id="vRoom"></div>
+  </div>
+
+  <div id="vResults" class="panel">
+    <span class="flag" id="vDemoFlag">Example take: a synthesised voice in D. Upload your own to replace it.</span>
+
+    <div class="card">
+      <div class="hero">
+        <div class="ring">
+          <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="7"/><circle id="vRingArc" cx="60" cy="60" r="52" fill="none" stroke="var(--gold)" stroke-width="7" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)"/></svg>
+          <div class="val"><b id="vOverall" class="num">–</b><span id="vOverallLbl">Overall</span></div>
+        </div>
+        <div class="metrics" id="vMetrics"></div>
+      </div>
+      <div class="row" id="vChips"></div>
+    </div>
+
+    <div class="card teacher">
+      <h2><small>Your teacher says</small>Feedback on this take</h2>
+      <div class="say" id="vTeacher"></div>
+      <div class="lbl">Where notes went off, and why</div>
+      <ul class="offlist" id="vOff"></ul>
+      <div class="row">
+        <button class="btn" id="vAskTeacher" hidden>Get a detailed note from Claude</button>
+        <span class="status" id="vAskStatus"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><small>Pitch graph</small>Every note, line by line</h2>
+      <div class="legend">
+        <span><i style="background:var(--in)"></i>In tune (±15¢)</span>
+        <span><i style="background:var(--sharp)"></i>Sharp</span>
+        <span><i style="background:var(--flat)"></i>Flat</span>
+        <span><i style="background:var(--faint)"></i>Slides and gamakas (not marked)</span>
+        <span><i style="background:var(--gold)"></i>Suggested breath</span>
+      </div>
+      <div class="scrollx" id="vGraphWrap"><canvas class="pg" id="vGraph" aria-label="Pitch graph of the take"></canvas></div>
+      <div class="player" id="vPlayer">
+        <audio id="vpAudio" preload="metadata"></audio>
+        <button class="btn sm gold" id="vpPlay">Play</button>
+        <span class="time" id="vpTime">0:00 / 0:00</span>
+        <select id="vpSpeed" aria-label="Speed"><option value="0.5">0.5×</option><option value="0.6">0.6×</option><option value="0.75">0.75×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option></select>
+        <button class="btn sm" id="vpA">Loop from here</button>
+        <button class="btn sm" id="vpB">Loop to here</button>
+        <button class="btn sm" id="vpClr">Clear loop</button>
+        <span class="loopinfo" id="vpLoop">Tap the graph to jump. Loop a phrase to practise a riff or sangati slowly.</span>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2><small>Breath map</small>Where you breathed</h2>
+        <p class="muted" style="margin:0" id="vBreathSum"></p>
+        <ul class="plist" id="vBreath"></ul>
+      </div>
+      <div class="card">
+        <h2><small>Range and key finder</small>Your voice in this song</h2>
+        <div id="vRangeSvg"></div>
+        <div class="summary" id="vKeyStats"></div>
+        <p class="muted" style="margin:0" id="vKeyAdvice"></p>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2><small>Warm-up</small>Today's routine</h2>
+        <p class="muted" style="margin:0">Built from this take's weakest areas and pitched to your Sa.</p>
+        <ul class="plist ex" id="vWarm"></ul>
+      </div>
+      <div class="card">
+        <h2><small>Vocal health</small>Look after the instrument</h2>
+        <div><div class="row" style="justify-content:space-between"><span class="lbl">Singing today</span><span class="num" id="vHealthMin">0 min</span></div>
+        <div class="meter" id="vHealthMeter"><i></i></div></div>
+        <p style="margin:0" id="vHealthMsg"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><small>Progress report</small>How your takes compare</h2>
+      <div class="row"><div class="field" style="max-width:280px"><label for="vProgSong">Song</label><select id="vProgSong"></select></div><span class="status" id="vStoreNote"></span></div>
+      <div id="vProgChart"></div>
+      <ul class="plist" id="vProgList"></ul>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2><small>Duet and compare</small>Two takes side by side</h2>
+        <p class="muted" style="margin:0">Add a second singer, or an older take of yours, and compare it with the current one.</p>
+        <div class="row">
+          <label class="btn filebtn" for="vFileB">Choose second take<input type="file" id="vFileB" accept="audio/*,video/*"></label>
+          <span class="filename" id="vFileBName"></span>
+        </div>
+        <div class="status" id="vBStatus"></div>
+        <div id="vCompare"></div>
+        <div class="scrollx" id="vCmpWrap" hidden><canvas id="vCmpGraph"></canvas></div>
+      </div>
+      <div class="card pcard">
+        <h2><small>Score card</small>Share your take</h2>
+        <canvas id="vCard" width="1080" height="1350" aria-label="Score card preview"></canvas>
+        <div class="row"><button class="btn gold" id="vSaveCard">Save score card</button><span class="status" id="vCardStatus"></span></div>
+      </div>
+    </div>
+
+    <div class="card" id="vSongsCard">
+      <h2><small>Range discovery</small>Songs that suit your voice</h2>
+      <p class="muted" style="margin:0" id="vSongsIntro"></p>
+      <div class="row">
+        <div class="field" style="max-width:220px"><label for="vLang">Language</label>
+          <select id="vLang"><option>Malayalam</option><option>Hindi</option><option>Tamil</option><option>Telugu</option><option>English</option><option>Any</option></select></div>
+        <button class="btn" id="vSongsGo">Suggest songs</button>
+      </div>
+      <ul class="songs" id="vSongs"></ul>
+      <span class="status" id="vSongsStatus"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= INSTRUMENTAL ================= -->
+<section id="instrumental" class="panel" role="tabpanel" aria-labelledby="tabInstr" hidden>
+  <div class="lede">
+    <h1>Drop in a song. <em>Play along tonight.</em></h1>
+    <p>Swara Studio finds the key, tempo and chords, suggests a capo, draws guitar and keyboard shapes, syncs chords to your lyrics, and can strip the vocal out for a karaoke track.</p>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <label class="btn filebtn" for="iFile">Choose song<input type="file" id="iFile" accept="audio/*,video/*"></label>
+      <span class="filename" id="iFileName">No file chosen. MP3, M4A, WAV and most video files work.</span>
+    </div>
+    <div class="row" style="justify-content:space-between">
+      <label class="toggle"><input type="checkbox" id="iUseReduced"> Detect chords from the vocal-reduced track (cleaner on busy mixes)</label>
+      <button class="btn gold" id="iGo" disabled>Find the chords</button>
+    </div>
+    <div class="progress" id="iProg" hidden><i></i></div>
+    <div class="status" id="iStatus"></div>
+  </div>
+
+  <div id="iResults" class="panel">
+    <span class="flag" id="iDemoFlag">Example song: a synthesised G–D–Em–C loop. Upload your own to replace it.</span>
+    <div class="card">
+      <div class="summary" id="iSummary"></div>
+      <div class="row" style="justify-content:space-between">
+        <div class="row">
+          <span class="lbl">Transpose</span>
+          <span class="stepper"><button class="btn sm" id="iTrDown" aria-label="Transpose down">−</button><output id="iTr" class="num">0</output><button class="btn sm" id="iTrUp" aria-label="Transpose up">+</button></span>
+        </div>
+        <div class="row">
+          <label class="lbl" for="iCapo">Capo</label>
+          <select id="iCapo" style="width:auto"></select>
+        </div>
+      </div>
+      <p class="muted" style="margin:0" id="iCapoNote"></p>
+    </div>
+
+    <div class="card">
+      <h2><small>Chord chart</small>Bar by bar</h2>
+      <div class="bars" id="iBars"></div>
+      <div class="player">
+        <audio id="ipAudio" preload="metadata"></audio>
+        <button class="btn sm gold" id="ipPlay">Play</button>
+        <span class="time" id="ipTime">0:00 / 0:00</span>
+        <select id="ipSpeed" aria-label="Speed"><option value="0.5">0.5×</option><option value="0.6">0.6×</option><option value="0.75">0.75×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option></select>
+        <button class="btn sm" id="ipA">Loop from here</button>
+        <button class="btn sm" id="ipB">Loop to here</button>
+        <button class="btn sm" id="ipClr">Clear loop</button>
+        <span class="loopinfo" id="ipLoop">Tap a bar to jump. Slow it down without changing the pitch.</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2><small>Chord shapes</small>How to play them</h2>
+        <div class="seg" role="group" aria-label="Instrument"><button id="dGuitar" aria-pressed="true">Guitar</button><button id="dKeys" aria-pressed="false">Keyboard</button></div>
+      </div>
+      <div class="diag" id="iDiag"></div>
+    </div>
+
+    <div class="card">
+      <h2><small>Lyric sync</small>Chords over your words</h2>
+      <p class="muted" style="margin:0">Paste the lyrics, one line per row. Press <b>Start syncing</b>, then tap the gold button each time a new line begins. The chords land above the right words.</p>
+      <textarea id="iLyrics" placeholder="Paste lyrics here, one line per row"></textarea>
+      <div class="row"><button class="btn gold" id="iSyncGo">Start syncing</button><button class="btn" id="iSyncStop" hidden>Stop</button><span class="status" id="iSyncStatus"></span></div>
+      <button class="tapbtn" id="iTap" hidden>Next line starts now<small id="iTapInfo"></small></button>
+      <div class="sheet" id="iSheet"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2><small>Vocal remover</small>Karaoke track</h2>
+        <p class="muted" style="margin:0">Removes what sits in the centre of the stereo mix (usually the lead vocal) and keeps the bass and drums. For personal practice only. Sharing instrumentals of other people's songs can break copyright.</p>
+        <div class="row"><button class="btn gold" id="iKara">Make karaoke track</button><button class="btn" id="iKaraPlay" hidden>Play karaoke</button><button class="btn" id="iKaraSave" hidden>Save as WAV</button></div>
+        <div class="status" id="iKaraStatus"></div>
+        <audio id="iKaraAudio" hidden></audio>
+      </div>
+      <div class="card">
+        <h2><small>Tuner</small>Live tuner</h2>
+        <div class="live" id="iTunerBox">
+          <div class="big" id="iTuneNote">–<small id="iTuneHz">press start</small></div>
+          <div><div class="needle" aria-hidden="true"><i id="iTuneNeedle"></i></div><div class="needle-scale"><span>−50¢</span><span id="iTuneCents">0¢</span><span>+50¢</span></div></div>
+        </div>
+        <div class="row"><button class="btn gold" id="iTuner">Start tuner</button><span class="status" id="iTuneStatus"></span></div>
+        <p class="muted" style="margin:0">Or tune by ear against a plucked reference string, or hold the song's key note as a drone.</p>
+        <div class="strings" id="iStrings"></div>
+        <div class="row"><button class="btn" id="iDrone">Play key drone</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
